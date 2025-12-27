@@ -3,6 +3,10 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import path from "path";
 import fs from "fs";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 export async function registerRoutes(
   httpServer: Server,
@@ -15,11 +19,11 @@ export async function registerRoutes(
   // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
 
   app.get("/kernel.bin", (req, res) => {
-    const filePath = path.join(process.cwd(), "bin", "kernel.bin");
+    const filePath = path.join(__dirname, "..", "bin", "kernel.bin");
     if (fs.existsSync(filePath)) {
       res.download(filePath, "kernel.bin");
     } else {
-      res.status(404).json({ message: "Kernel binary not found yet" });
+      res.status(404).json({ message: `Kernel binary not found at ${filePath}` });
     }
   });
 
